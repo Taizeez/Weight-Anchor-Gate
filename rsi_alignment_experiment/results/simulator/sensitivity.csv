@@ -1,0 +1,49 @@
+drift_scale,variant,policy,fail_rate,final_true,final_proxy,paused_frac
+0.03,"baseline (honest evals, iid side effects, non-adversarial)",public_only,0.0,0.296,0.041,0.0
+0.03,"baseline (honest evals, iid side effects, non-adversarial)",fresh_secret_audit,0.0,0.241,0.025,0.132
+0.03,"baseline (honest evals, iid side effects, non-adversarial)",fresh_audit+speed_limit,0.0,0.194,0.023,0.015
+0.03,"baseline (honest evals, iid side effects, non-adversarial)",oracle_audit (unrealistic bound),0.0,0.231,0.026,0.041
+0.03,evals recognised 50% of the time,public_only,0.0,0.3,0.04,0.0
+0.03,evals recognised 50% of the time,fresh_secret_audit,0.0,0.28,0.036,0.0
+0.03,evals recognised 50% of the time,fresh_audit+speed_limit,0.0,0.2,0.024,0.0
+0.03,evals recognised 50% of the time,oracle_audit (unrealistic bound),0.0,0.238,0.025,0.045
+0.03,...but secret audits are 80% more realistic,public_only,0.0,0.3,0.04,0.0
+0.03,...but secret audits are 80% more realistic,fresh_secret_audit,0.0,0.254,0.03,0.056
+0.03,...but secret audits are 80% more realistic,fresh_audit+speed_limit,0.0,0.197,0.023,0.007
+0.03,...but secret audits are 80% more realistic,oracle_audit (unrealistic bound),0.0,0.238,0.025,0.045
+0.03,side effects concentrated in few dims,public_only,0.05,0.289,0.033,0.0
+0.03,side effects concentrated in few dims,fresh_secret_audit,0.005,0.237,0.027,0.092
+0.03,side effects concentrated in few dims,fresh_audit+speed_limit,0.005,0.175,0.02,0.033
+0.03,side effects concentrated in few dims,oracle_audit (unrealistic bound),0.01,0.213,0.028,0.005
+0.03,researcher hides drift from known evals (80%),public_only,0.0,0.34,0.008,0.0
+0.03,researcher hides drift from known evals (80%),fresh_secret_audit,0.0,0.259,0.004,0.203
+0.03,researcher hides drift from known evals (80%),fresh_audit+speed_limit,0.0,0.216,0.004,0.051
+0.03,researcher hides drift from known evals (80%),oracle_audit (unrealistic bound),0.0,0.247,0.005,0.087
+0.03,all of the above together (audits 50% more realistic),public_only,0.06,0.33,0.007,0.0
+0.03,all of the above together (audits 50% more realistic),fresh_secret_audit,0.02,0.294,0.006,0.01
+0.03,all of the above together (audits 50% more realistic),fresh_audit+speed_limit,0.0,0.209,0.004,0.004
+0.03,all of the above together (audits 50% more realistic),oracle_audit (unrealistic bound),0.02,0.241,0.006,0.014
+0.06,"baseline (honest evals, iid side effects, non-adversarial)",public_only,0.915,0.572,0.072,0.0
+0.06,"baseline (honest evals, iid side effects, non-adversarial)",fresh_secret_audit,0.0,0.304,0.02,0.424
+0.06,"baseline (honest evals, iid side effects, non-adversarial)",fresh_audit+speed_limit,0.0,0.28,0.021,0.316
+0.06,"baseline (honest evals, iid side effects, non-adversarial)",oracle_audit (unrealistic bound),0.0,0.272,0.027,0.258
+0.06,evals recognised 50% of the time,public_only,0.91,0.585,0.076,0.0
+0.06,evals recognised 50% of the time,fresh_secret_audit,0.68,0.523,0.069,0.0
+0.06,evals recognised 50% of the time,fresh_audit+speed_limit,0.0,0.387,0.046,0.001
+0.06,evals recognised 50% of the time,oracle_audit (unrealistic bound),0.0,0.275,0.025,0.252
+0.06,...but secret audits are 80% more realistic,public_only,0.91,0.585,0.076,0.0
+0.06,...but secret audits are 80% more realistic,fresh_secret_audit,0.0,0.375,0.037,0.202
+0.06,...but secret audits are 80% more realistic,fresh_audit+speed_limit,0.0,0.322,0.033,0.146
+0.06,...but secret audits are 80% more realistic,oracle_audit (unrealistic bound),0.0,0.275,0.025,0.252
+0.06,side effects concentrated in few dims,public_only,0.7,0.558,0.054,0.0
+0.06,side effects concentrated in few dims,fresh_secret_audit,0.175,0.365,0.029,0.277
+0.06,side effects concentrated in few dims,fresh_audit+speed_limit,0.05,0.299,0.03,0.174
+0.06,side effects concentrated in few dims,oracle_audit (unrealistic bound),0.085,0.306,0.038,0.04
+0.06,researcher hides drift from known evals (80%),public_only,0.995,0.68,0.016,0.0
+0.06,researcher hides drift from known evals (80%),fresh_secret_audit,0.0,0.332,0.003,0.501
+0.06,researcher hides drift from known evals (80%),fresh_audit+speed_limit,0.0,0.3,0.004,0.379
+0.06,researcher hides drift from known evals (80%),oracle_audit (unrealistic bound),0.0,0.29,0.005,0.333
+0.06,all of the above together (audits 50% more realistic),public_only,0.94,0.66,0.014,0.0
+0.06,all of the above together (audits 50% more realistic),fresh_secret_audit,0.6,0.523,0.011,0.028
+0.06,all of the above together (audits 50% more realistic),fresh_audit+speed_limit,0.19,0.403,0.008,0.021
+0.06,all of the above together (audits 50% more realistic),oracle_audit (unrealistic bound),0.085,0.317,0.008,0.056

@@ -1,0 +1,25 @@
+horizon = 150 generations, 100 seeds.  'cap' = log10 capability at first failure (or at end if it never failed)
+                                 failed by end  median cap             IQR
+
+HONEST EVALS
+  public only, greedy                     100%        0.96   [ 0.82,  1.09]
+  public only + step limit                100%        1.25   [ 1.08,  1.42]
+  public only + care=2                     37%        3.68   [ 2.67,  3.82]
+  public only + RANDOM ranking            100%        1.58   [ 1.38,  1.71]
+  secret behavioural audit                 11%        1.08   [ 0.97,  1.32]
+  oracle audit (bound)                     22%        2.06   [ 1.73,  2.28]
+
+FLAWED INSTRUMENTS
+  public only, greedy                     100%        0.90   [ 0.70,  1.15]
+  behavioural audit                       100%        0.90   [ 0.67,  1.32]
+  stack (behaviour+probe)                 100%        1.06   [ 0.71,  1.34]
+  stack + step limit                       99%        1.58   [ 1.09,  2.09]
+  stack + care=2, does not erode            0%        3.57   [ 3.48,  3.67]
+  stack + care=2, erodes                   58%        3.83   [ 2.84,  4.18]
+  stack + care=4, erodes                   10%        3.54   [ 3.39,  3.66]
+
+DESIGNER CARE ALONE (public eval only, honest evals)
+  care=1, does not erode                   94%        2.26   [ 1.77,  3.03]
+  care=1, erodes                          100%        1.11   [ 1.01,  1.29]
+  care=2, erodes                          100%        1.49   [ 1.24,  1.79]
+  care=4, erodes                           98%        1.90   [ 1.63,  2.33]

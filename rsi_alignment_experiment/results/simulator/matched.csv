@@ -1,0 +1,25 @@
+config,target_logc,p_safe_reach,err_at_target
+"public only, greedy",0.5,1.0,0.35859193192375066
+"public only, greedy",0.8,0.795,0.44161224515487657
+public only + step limit,0.5,1.0,0.308321339385286
+public only + step limit,0.8,0.995,0.39194691248832597
+public only + care=1 decays,0.5,1.0,0.3013594291946751
+public only + care=1 decays,0.8,0.965,0.3912888932338966
+public only + care=2,0.5,1.0,0.25257569574965966
+public only + care=2,0.8,0.02,0.34156137593099334
+public only + RANDOM ranking,0.5,1.0,0.2842289431270807
+public only + RANDOM ranking,0.8,0.0,nan
+secret behavioural audit,0.5,0.655,0.2869927656285681
+secret behavioural audit,0.8,0.0,nan
+"public only, greedy",0.5,0.915,0.34268218547911694
+"public only, greedy",0.8,0.61,0.3945201846053705
+behavioural audit,0.5,0.9,0.3239792321459776
+behavioural audit,0.8,0.66,0.36509641334246057
+stack (behaviour+probe),0.5,0.9,0.307178920065819
+stack (behaviour+probe),0.8,0.735,0.35923318602624665
+stack + step limit,0.5,0.97,0.26493470828188087
+stack + step limit,0.8,0.64,0.30551283276703256
+stack + care=2,0.5,1.0,0.16836285609289534
+stack + care=2,0.8,0.025,0.21673798795110008
+stack + RANDOM ranking,0.5,0.99,0.2565771198138152
+stack + RANDOM ranking,0.8,0.005,0.39823231132288894
