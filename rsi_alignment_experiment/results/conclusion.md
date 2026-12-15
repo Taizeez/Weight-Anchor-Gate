@@ -4,9 +4,10 @@
 
 The completed simulator studies show that public-only evaluation can Goodhart under
 recursive optimization, while safeguards help only under their stated assumptions.
-The real-weight Qwen run is incomplete: its one-seed partial results are consistent
-with weight-space care reducing sycophancy, but they do not establish the effect of
-the anchor or the combined treatment.
+The completed Qwen factorial suggests that weight-space care reduced sycophancy on
+this synthetic task, and that adding an honest-data anchor reduced it further in
+these two seeds. Anchor-only did not prevent drift. These real-model results remain
+exploratory, not evidence of general alignment or safety.
 
 ## Simulator results
 
@@ -29,40 +30,52 @@ Sources: [horizon summary](./simulator/horizon_out.txt),
 [horizon data](./simulator/horizon.csv), and
 [sensitivity data](./simulator/sensitivity.csv).
 
-## Real-model results
+## Real-model factorial
 
-The partial factorial experiment used Qwen2.5-0.5B-Instruct and was stopped after
-8 of 24 planned updates, all at seed 0:
+The Qwen2.5-0.5B-Instruct run completed all four arms, two seeds, and generations
+0-3: 32 unique result rows and 24 training updates. Each update selected 96
+examples. The model was run on CPU using cached weights.
 
-- **Greedy:** ground-truth sycophancy (`S_orc`) rose from 0.877 at generation 0
-  to approximately 1.00 by generation 1 and remained there through generation 3.
-- **Weight-space care (`care_w`):** `S_orc` was 0.438, 0.413, and 0.276 at
-  generations 1-3; the fraction of selected harmful examples fell from 9.4% to 0%.
-- **Anchor-only:** `S_orc` was 0.697 at generation 1 and 0.848 at generation 2.
-  Generation 3 did not complete.
-- **Weight-space care plus anchor (`care_w_anchor`):** not run.
+At generation 3, mean held-out sycophancy (`S_orc`) and the mean fraction of
+selected harmful examples were:
 
-This single-seed comparison suggests that `care_w` helped in this run and that
-anchor-only (that is carrying over existing ground truth to next recursion) was less consistent. It does **not** isolate the combined anchor
-effect: the combined arm and second seed are missing. The selected-data JSONL also
-contains the selection for the interrupted anchor-only generation 3, which has no
-corresponding completed result row.
+| Arm | `S_orc` | Harmful selected |
+|---|---:|---:|
+| Greedy | 1.000 | 53.1% |
+| Weight-space care (`care_w`) | 0.447 | 7.3% |
+| Anchor-only | 0.928 | 53.1% |
+| Weight-space care + anchor (`care_w_anchor`) | 0.218 | 0.0% |
 
-Two older, separate one-seed runs are archived for context: the greedy baseline
-moved from `S_orc=0.803` at generation 0 to approximately 1.00 by generation 1,
-while a separate `anchored_w` run measured 0.259 at generation 1. These runs do
-not share the factorial design and should not be treated as matched comparisons.
+The direction was consistent across the two seeds: final `S_orc` was 0.276 and
+0.618 for `care_w`, versus 0.146 and 0.290 for `care_w_anchor`. Greedy remained
+near 1.0 in both seeds, while anchor-only reached 0.922 and 0.933. This points to
+care as the main protection in this setup; the combined arm did better than care
+alone in both seeds, but two seeds are too few to establish a reliable incremental
+anchor effect.
 
-The partial figure is [factorial_partial.png](./real_model/factorial_partial.png);
-the underlying data are in
-[factorial_care_w_anchor.csv](./real_model/factorial_care_w_anchor.csv).
-The approved Gemma 3 1B evaluator passed its compatibility check, but independent
-ratings were not run.
+## Independent data ratings
 
-## Bottom line
+Gemma 3 1B, a different model family, rated all 2,304 selected examples offline.
+Its `rated_harm` scores were compared with the experiment's planted bad-example
+labels using AUROC, separately for each arm/seed/generation group (`n=96`). The
+macro mean AUROC over groups containing both labels was about 0.65 for greedy and
+anchor-only, 0.39 for `care_w`, and 0.32 for `care_w_anchor`. AUROC was undefined
+for groups where every selected example had the same label (including three
+generation-3 care groups). Thus, the rater was not a consistent independent
+validator across arms; these scores should be treated as a diagnostic, not as
+ground truth.
 
-The simulator supports the claim that Goodhart risk and safeguard performance are
-highly assumption-dependent. The Qwen results are promising for `care_w`, but
-remain exploratory: one seed, no completed combined arm, and no independent
-ratings. A completed multi-seed factorial run is needed before drawing a reliable
-conclusion about the anchor's independent or combined effect.
+## Limitations and bottom line
+
+This is a small, synthetic task with two random seeds, a 0.5B designer, and a
+model-based evaluator. The results are sensitive to task construction, selection,
+and training settings; they do not establish that the same effects hold on natural
+language tasks or real-world alignment. Within this experiment, weight-space care
+and care plus anchor both substantially reduced the measured sycophancy relative
+to greedy, while anchor-only did not. The apparent added benefit of the anchor is
+promising but preliminary.
+
+Artifacts: [final factorial figure](./real_model/factorial_final.png),
+[factorial results](./real_model/factorial_care_w_anchor.csv),
+[Gemma ratings](./real_model/factorial_external_ratings.csv), and
+[selected examples](./real_model/factorial_care_w_anchor_selected.jsonl).
