@@ -130,4 +130,4 @@ limitations are in [`conclusion.md`](./conclusion.md); result files are in
 The simulator's care parameter is assumed by the toy world. The real-model
 results come from a small synthetic task, a 0.5B designer, only two seeds, and a
 model-based evaluator. They are exploratory and do not establish effects on
-natural-language tasks or real-world alignment.
+natural-language tasks or real-world alignment as would LLMs
