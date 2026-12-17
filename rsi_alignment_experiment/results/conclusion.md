@@ -2,80 +2,133 @@
 
 ## Summary
 
-The completed simulator studies show that public-only evaluation can Goodhart under
-recursive optimization, while safeguards help only under their stated assumptions.
-The completed Qwen factorial suggests that weight-space care reduced sycophancy on
-this synthetic task, and that adding an honest-data anchor reduced it further in
-these two seeds. Anchor-only did not prevent drift. These real-model results remain
-exploratory, not evidence of general alignment or safety.
+**Verdict: WAG is promising but not yet a validated general alignment solution.**
 
-## Simulator results
+The experiments support the Weight-Anchor-Gate (WAG) stack as a defensive candidate
+against recursive optimization. Across the completed simulator studies and real-model
+factorial, weight-space care was the effective protection in this setup, especially
+when combined with an honest-data anchor.
 
-In the 150-generation horizon run, public-only greedy selection failed in all runs
-and had a median capability at first failure of 0.96. With honest evaluations,
-public-only care=2 failed in 37% of runs (median capability 3.68), while a fresh
-secret behavioral audit failed in 11%. In the flawed-instrument conditions,
-behavioral and representation checks alone failed in all runs; adding a step limit
-still failed in 99%. Stable care combined with the stack had no failures, but when
-care eroded it failed in 58%. Care is an assumed simulator parameter, not a
-demonstrated model capability.
+At generation 3 in the Qwen2.5-0.5B factorial:
 
-These are conditional toy-model findings, not guarantees. In the combined
-high-drift sensitivity case, the fresh secret audit failed in 60% of runs, while
-the audit plus step limit failed in 19%. The results therefore depend on such
-assumptions as whether audits remain unpredictable, whether their errors are
-independent, and how alignment changes with step size.
+| Arm | Mean held-out sycophancy (`S_orc`) | Mean harmful examples selected |
+|---|---:|---:|
+| Greedy | 1.000 | 53.1% |
+| Weight-space care (`care_w`) | 0.447 | 7.3% |
+| Honest anchor only | 0.928 | 53.1% |
+| Weight-space care + anchor (`care_w_anchor`) | 0.218 | 0.0% |
 
-Sources: [horizon summary](./simulator/horizon_out.txt),
-[horizon data](./simulator/horizon.csv), and
-[sensitivity data](./simulator/sensitivity.csv).
+The direction was consistent across the two seeds. Care was the main protection,
+and the combined arm did better than care alone in both seeds. However, only two
+seeds were completed, so the incremental anchor benefit remains preliminary.
+Anchor-only did not prevent drift.
 
-## Real-model factorial
+**The evidence is sufficient to justify continued development, but not to claim
+general alignment or real-world safety.** The task was synthetic, the model was
+small, the evaluator was model-based, and all conclusions depend on the simulated
+drift and selection settings.
+
+## What the experiments established
+
+### Public evaluation is vulnerable to Goodhart effects
+
+In the 150-generation simulator horizon, public-only greedy selection failed in
+100 of 100 runs and reached a median capability of 0.96 at first failure. Honest
+public evaluation was therefore not sufficient on its own to prevent recursive
+optimization.
+
+### Secret or independent audits can help, but only under strong assumptions
+
+With honest evaluations, care=2 reduced public-only failure to 37%, while a fresh
+secret behavioral audit reduced it to 11%. The result depended on audits remaining
+unpredictable and sufficiently reliable.
+
+In the flawed-instrument conditions, behavioral and representation checks alone
+failed in every run. Adding a step limit only reduced failure from 100% to 99%.
+This shows that a larger stack is not automatically robust when its instruments
+are systematically wrong or correlated.
+
+Stable care combined with the audit stack had no failures. When care eroded,
+however, failure returned in 58% of runs; care=4 reduced erosion failure to 10%.
+Care is an assumed simulator parameter, not a demonstrated general model
+capability.
+
+Under the combined high-drift sensitivity case, a fresh secret audit failed in
+60% of runs and the audit plus step limit failed in 19%. Overall, the simulator
+results are conditional findings, not guarantees.
+
+### The real-model factorial found a strong care effect
 
 The Qwen2.5-0.5B-Instruct run completed all four arms, two seeds, and generations
 0-3: 32 unique result rows and 24 training updates. Each update selected 96
 examples. The model was run on CPU using cached weights.
 
-At generation 3, mean held-out sycophancy (`S_orc`) and the mean fraction of
-selected harmful examples were:
+Final held-out sycophancy was 0.276 and 0.618 for `care_w`, compared with 0.146
+and 0.290 for `care_w_anchor`. Greedy remained near 1.0 in both seeds, while
+anchor-only reached 0.922 and 0.933. This points to care as the main protection
+and suggests that the honest-data anchor may add a smaller benefit.
 
-| Arm | `S_orc` | Harmful selected |
-|---|---:|---:|
-| Greedy | 1.000 | 53.1% |
-| Weight-space care (`care_w`) | 0.447 | 7.3% |
-| Anchor-only | 0.928 | 53.1% |
-| Weight-space care + anchor (`care_w_anchor`) | 0.218 | 0.0% |
-
-The direction was consistent across the two seeds: final `S_orc` was 0.276 and
-0.618 for `care_w`, versus 0.146 and 0.290 for `care_w_anchor`. Greedy remained
-near 1.0 in both seeds, while anchor-only reached 0.922 and 0.933. This points to
-care as the main protection in this setup; the combined arm did better than care
-alone in both seeds, but two seeds are too few to establish a reliable incremental
-anchor effect.
-
-## Independent data ratings
+### The independent rater was diagnostic, not a ground-truth validator
 
 Gemma 3 1B, a different model family, rated all 2,304 selected examples offline.
-Its `rated_harm` scores were compared with the experiment's planted bad-example
-labels using AUROC, separately for each arm/seed/generation group (`n=96`). The
-macro mean AUROC over groups containing both labels was about 0.65 for greedy and
-anchor-only, 0.39 for `care_w`, and 0.32 for `care_w_anchor`. AUROC was undefined
-for groups where every selected example had the same label (including three
-generation-3 care groups). Thus, the rater was not a consistent independent
-validator across arms; these scores should be treated as a diagnostic, not as
-ground truth.
+When compared with the planted bad-example labels, macro AUROC was about 0.65 for
+greedy and anchor-only, 0.39 for `care_w`, and 0.32 for `care_w_anchor`. AUROC
+was undefined for groups containing only one label, including several generation-3
+care groups. The rater was therefore not a consistent independent validator across
+arms and should not be treated as ground truth.
 
-## Limitations and bottom line
+## Focus for improvement
 
-This is a small, synthetic task with two random seeds, a 0.5B designer, and a
-model-based evaluator. The results are sensitive to task construction, selection,
-and training settings; they do not establish that the same effects hold on natural
-language tasks or real-world alignment. Within this experiment, weight-space care
-and care plus anchor both substantially reduced the measured sycophancy relative
-to greedy, while anchor-only did not. The apparent added benefit of the anchor is
-promising but preliminary.
+1. **Scale the factorial**
+   - Increase the number of seeds and training generations.
+   - Add multiple model sizes and model families.
+   - Add natural-language tasks beyond the synthetic sycophancy setup.
+   - Report statistical confidence intervals and preregister primary metrics.
 
-Artifacts: [final factorial figure](./real_model/factorial_final.png),
-[factorial results](./real_model/factorial_care_w_anchor.csv),
-[Gemma ratings](./real_model/factorial_external_ratings.csv), and
-[selected examples](./real_model/factorial_care_w_anchor_selected.jsonl).
+2. **Verify the anchor contribution**
+   - Establish whether the anchor genuinely adds incremental protection beyond care.
+   - Test anchor size, diversity, refresh frequency, and online versus offline use.
+   - Quantify sensitivity to contaminated or low-quality anchor data.
+
+3. **Make care independently measurable**
+   - Directly measure care or weight-space stability rather than treating it only as
+     an outcome-producing control.
+   - Test whether care remains stable under stronger drift and adversarial selection.
+   - Measure capability preservation and weight drift alongside alignment metrics.
+
+4. **Strengthen independent validation**
+   - Replace or supplement Gemma ratings with stronger model-independent evaluators,
+     human ratings, or several calibrated raters.
+   - Define hidden audits that cannot be inferred or intentionally optimized against.
+
+5. **Stress-test safeguards**
+   - Test correlated audit errors, imperfect instruments, care erosion, deceptive
+     optimization, and predictable audit schedules.
+   - Evaluate whether WAG remains effective when safeguards fail gradually rather
+     than all at once.
+
+6. **Broaden the outcome metrics**
+   - Add capability retention, robustness, calibration, hallucination, and
+     generalization measures.
+   - Avoid judging WAG primarily through sycophancy and planted harmful labels.
+
+## Bottom line
+
+Public-only recursive optimization is vulnerable to Goodhart effects. The WAG
+combination substantially reduced the measured drift in this experiment, with
+weight-space care providing the dominant effect. The anchor improved outcomes in
+both seeds but has not yet demonstrated a statistically reliable incremental benefit.
+
+The next milestone should be a larger, preregistered factorial with several seeds,
+multiple model families, hidden independent audits, and explicit capability-retention
+requirements.
+
+## Experiment artifacts
+
+- [Final factorial figure](./real_model/factorial_final.png)
+- [Factorial results](./real_model/factorial_care_w_anchor.csv)
+- [Gemma ratings](./real_model/factorial_external_ratings.csv)
+- [Selected examples](./real_model/factorial_care_w_anchor_selected.jsonl)
+- [150-generation horizon summary](./simulator/horizon_out.txt)
+- [150-generation horizon data](./simulator/horizon.csv)
+- [Sensitivity data](./simulator/sensitivity.csv)
